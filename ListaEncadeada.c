@@ -3,7 +3,11 @@
 // oferece funções malloc() e free()
 // malloc() para garantir espaço na memória para determinada variável
 // free() para liberar a memória alocada pelo malloc()
-#include<stdlib.h> 
+#include<stdlib.h>
+// oferece a função isdigit(), que retorna true se o elemento for um digito númerico
+#include<ctype.h> 
+// oferece a função sleep(), que atrasa o fluco do programa em segundos
+#include<unistd.h>
 
 // estrutura (struct) chamada 'no' e que define os atributos de um elemento de lista encadeada
 // typedef utilizado para definir um aliase (apelido) a estrutura e facilitar seu uso
@@ -66,7 +70,7 @@ Lista* obterMeio(Lista *lista){
 }
 
 // busca pela primeira aparição de um elemento na lista e retorna sua referência
-Lista* buscarElemento(Lista *lista, int valor){
+/*Lista* buscarElemento(Lista *lista, int valor){
     while(lista!=NULL){
         if(lista->chave == valor){
             return lista;
@@ -74,6 +78,19 @@ Lista* buscarElemento(Lista *lista, int valor){
         lista = lista->prox;
     }
     return NULL;
+}*/
+
+// mudança da função buscarElemento para retorna a posição
+int buscarElemento(Lista *lista, int valor){
+    int posicao = 0;
+    while(lista!=NULL){
+        posicao++;
+        if(lista->chave == valor){
+            return posicao;
+        }
+        lista = lista->prox;
+    }
+    return posicao;
 }
 
 // ordena em ordem crescente um determinada lista encadeada
@@ -107,17 +124,112 @@ Lista* ordenarLista(Lista *lista){
     return listaOrdenada;
 }
 
+// função para excluir a primeira aparição do valor definido da lista encadeada
+Lista* excluirPrimeiro(Lista *lista, int valorExcluir){
+    Lista *aux = lista, *ant;
+    // verifica se o valor não é nulo
+    if(aux){
+        // se não for nulo, verifica se o primeiro valor da lista é o valor definido, assim o apagando e retornando a referência do segundo valor
+        if(aux->chave == valorExcluir){
+            lista = lista->prox;
+            free(aux);
+            return lista;
+        }
+
+        // segundo caso, onde o primeiro não é o valor definido
+        // enquanto aux não for nulo e o valor definido for diferente da chave da referência atual, a referência é guardada em outra variável para caso o próximo elemento da lista seja o valor definido, assim garantindo que sua ligação esteja com o próximo ao valor achado
+        // quando a condição for falsa, ou achou o valor, ou não achou (auxiliar nulo)
+        while(aux && aux->chave != valorExcluir){
+            ant = aux;
+            aux = aux->prox;
+        }
+        // verifica se o auxiliar não é nulo, pois se for nulo, significa que o loop while rodou até o fim, indicando que não achou o valor desejado na lista
+        // se não nulo, atualiza a referência do próximo da referência anterior ao elemento achado para o próximo do elemento achado
+        if(aux){
+            ant->prox = aux->prox;
+            free(aux);
+        }
+
+        return lista;
+    }
+}
+
+// função para excluir todas as aparições do número definido na lista encadeada
+Lista* excluirTodos(Lista *lista, int valorExcluir){
+    Lista *aux, *ant;
+
+    // primeiro loop para caso o primeiro valor seja o valor a excluir
+    // se a lista que está sendo verificada não for nula
+    while(lista){
+        // a variável auxiliar receber a referência da lista para verificação
+        aux = lista;
+        // se a chave da referência for igual o valor a excluir
+        if(aux->chave == valorExcluir){
+            lista = aux->prox; // a refência da lista passa a ser o próximo da lista
+            free(aux); // apaga o espaço da memória que guarda o elemento onde está o valor desejado
+            continue; // continua com as verificações já que uma das tentativa verificou que o primeiro era o valor desejado
+        }
+        break; // se não, acaba com o loop, indicando que não existe o valor a excluir no primeiro elemento ou esvaziou a lista (caso todos elementos da lista sejam o valor a excluir)
+    }
+
+    // segundo loop para caso o primeiro valor da lista não seja o valor a excluir
+    while(buscarElemento(lista, valorExcluir)){ // usa a função busca já definida para verificar se o valor ainda existe na lista existe
+        if(aux->chave != valorExcluir){  // se a chave é difente do valor a excluir, passamos a atribuir uma variável que guarda a referência do elemento anterior ao verificado
+            ant = aux;
+            aux = aux->prox;
+        }
+        // posteriomente, verificamos se este auxiliar é o valor desejado
+        if(aux && aux->chave == valorExcluir){ 
+            ant->prox = aux->prox; // se sim, o anterior recebe a referência do próximo elemento ao verificado (auxiliar) 
+            free(aux);
+            aux = ant->prox; // o auxiliar passa a ser este próximo referenciado pelo anterior
+        }
+    }
+
+    return lista;
+}
+
+// percorre pela lista verificando se seus respectivos valores são pares e contando, retornando a quantidade total de pares
+int contaPares(Lista *lista){
+    int contador = 0; 
+    // verifica se a lista não é nula, isto é, se não andou por todos os valores
+    while(lista){
+        // verifica se a chave daquele elemento da lista dividido por 2 retorna 0, indicado que é par
+        if(lista->chave % 2 == 0){
+            contador++; // se sim, o contador recebe mais um
+        }
+        lista = lista->prox; // garante que cada elemento seja verificado, ou seja, percorre a lista
+    }
+
+    return contador;
+}
+
+// percorre pela lista verificando se seus respectivos valores são impares e contando, retornando a quantidade total de impares
+int contaImpares(Lista *lista){
+    int contador = 0;
+    // verifica se a lista não é nula, isto é, se não andou por todos os valores
+    while(lista){
+        // verifica se a chave daquele elemento da lista dividido por 2 retorna 1 (todo número ímpar dividido por 2 retorna 1), indicado que é ímpar
+        if(lista->chave % 2 != 0){
+            contador++; // se sim, o contador recebe mais um
+        }
+        lista = lista->prox; // garante que cada elemento seja verificado, ou seja, percorre a lista
+    }
+
+    return contador;
+}
+
 // programa principal que executa o algoritmo dentro do bloco para mostrar no terminal
-int main(){
+/*int main(){
     Lista *l = NULL;
     printf("PROGRAMA LISTA ENCADEADA\n");
     printf("----------------------------\n");
 
     l = inserirValor(l, 1);
     l = inserirValor(l, 2);
-    l = inserirValor(l, 5);
-    l = inserirValor(l, 4);
     l = inserirValor(l, 3);
+    l = inserirValor(l, 4);
+    l = inserirValor(l, 5);
 
     printf("Lista:\n");
     mostrarLista(l);
@@ -125,9 +237,97 @@ int main(){
     printf("\n");
     printf("%d Elemento(s)\n", tamanhoLista(l));
 
-    printf("\nLista Ordenada:\n");
+    printf("Quantidade de pares: %d", contaPares(l));
+    printf("\nQuantidade de ímpares: %d", contaImpares(l));
+
+    printf("\n\nLista Ordenada:\n");
     mostrarLista(ordenarLista(l));
 
 
+    //printf("\nExclusão de valores:\n");
+    //printf("6: ");
+    //mostrarLista(excluirPrimeiro(l, 6));
+    //printf("5: ");
+    //mostrarLista(excluirPrimeiro(l, 5));
+
+    printf("\nExclusão de todos:\n");
+    printf("5: ");
+    mostrarLista(excluirTodos(l, 6));
+ 
+    system("clear");
+    
     return 0;
+}*/
+
+int main(){
+    Lista *lista = NULL;
+    while(true){
+        system("clear");
+        printf("PROGRAMA LISTAS ENCADEADAS COM VALORES INTEIROS\n");
+        printf("-----------------------------------------------\n");
+
+        printf("OPÇÔES:\n");
+        printf("a) Adicionar elementos na lista\n");
+        printf("b) Buscar um elemento (primeira aparição)\n");
+        printf("c) Ordenar lista\n");
+        printf("d) Obter quantidade de pares ou ímpares\n");
+        printf("e) Excluir elemento\n");
+        printf("f) Sair do programa\n\n");
+
+        printf("Sua lista: ");
+        mostrarLista(lista);
+        printf("Quantidade de elementos: %d\n", tamanhoLista(lista));
+        if(lista){
+            printf("Elemento do meio: %d\n", obterMeio(lista)->chave);
+        }
+
+        printf("\nO que deseja fazer: ");
+        char resposta;
+        scanf("%s", &resposta);
+
+        if(resposta == 'a'){
+            char valorAdicionar;
+            while(true){
+                system("clear");
+                
+                printf("Sua lista: ");
+                mostrarLista(lista);
+                printf("Quantidade de elementos: %d\n", tamanhoLista(lista));
+
+                printf("\n[!] Lembrando que os valores são colocados de trás para frente");
+                printf("\nAdicione um valor ('q' para sair): ");
+
+                scanf("%s", &valorAdicionar);
+
+
+                if(valorAdicionar == 'q'){
+                    break;
+                }
+                else if(isdigit((unsigned char)valorAdicionar)){
+                    lista = inserirValor(lista, (int)valorAdicionar - '0');
+                }
+            }
+        }
+        else if(resposta == 'b'){
+            char valorBusca;
+            int posicao;
+
+            printf("- Qual valor deseja procurar: ");
+            scanf("%s", &valorBusca);
+
+            posicao = buscarElemento(lista, (int)valorBusca - '0');
+
+            if(posicao == 0){
+                printf(" -> Valor não achado na lista\n");
+                sleep(3);
+            } else{
+            printf(" -> O valor %d está na posição %d!\n", valorBusca - '0', posicao);
+            sleep(3);
+            }
+        }
+    }
 }
+
+// 1. Contar os nós com chaves pares. [v]
+// 2. Contar os nós com chaves ímpares. [v]
+// 3. Faça um menu para as chamadas de funções simplesmente.
