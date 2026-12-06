@@ -301,7 +301,7 @@ int main(){
 
                 printf("\n[!] Lembrando que os valores são colocados de trás para frente");
                 printf("\n[!] Valores com letras consideram apenas os números antes da letra (exemplo: entra '1a4', adiciona '1')");
-                printf("\n[!] Valores disponíveis [-999,999, 999,999]\n");
+                printf("\n[!] Valores disponíveis no intervalo de [-999,999, 999,999]\n");
                 printf("\nAdicione um valor ('q' para sair): ");
 
                 scanf("%s", &valorAdicionar);
@@ -352,6 +352,16 @@ int main(){
             }
         }
         else if(resposta == 'c'){
+            if(lista == NULL){
+                printf("\nA lista está vazia, nada para ordenar!\n");
+                sleep(2);
+                continue;
+            } else if (tamanhoLista(lista) == 1){
+                printf("\nA lista tem somente um elemento, nada para ordenar!\n");
+                sleep(2);
+                continue;                
+            }
+
             char respostaC;
 
             printf("\n- Como deseja ordenar:\n");
