@@ -70,7 +70,7 @@ Lista* obterMeio(Lista *lista){
 }
 
 // busca pela primeira aparição de um elemento na lista e retorna sua referência
-/*Lista* buscarElemento(Lista *lista, int valor){
+Lista* buscarElemento(Lista *lista, int valor){
     while(lista!=NULL){
         if(lista->chave == valor){
             return lista;
@@ -78,10 +78,10 @@ Lista* obterMeio(Lista *lista){
         lista = lista->prox;
     }
     return NULL;
-}*/
+}
 
 // mudança da função buscarElemento para retorna a posição
-int buscarElemento(Lista *lista, int valor){
+int buscarElementoPosicao(Lista *lista, int valor){
     int posicao = 0;
     while(lista!=NULL){
         posicao++;
@@ -90,7 +90,7 @@ int buscarElemento(Lista *lista, int valor){
         }
         lista = lista->prox;
     }
-    return posicao;
+    return posicao + 1;
 }
 
 // ordena em ordem crescente um determinada lista encadeada
@@ -270,9 +270,10 @@ int main(){
         printf("a) Adicionar elementos na lista\n");
         printf("b) Buscar um elemento (primeira aparição)\n");
         printf("c) Ordenar lista\n");
-        printf("d) Obter quantidade de pares ou ímpares\n");
-        printf("e) Excluir elemento\n");
-        printf("f) Sair do programa\n\n");
+        printf("d) Obter quantidade de pares e ímpares\n");
+        printf("e) Excluir elemento(s) da lista\n");
+        printf("f) Redefinir lista\n");
+        printf("g) Sair do programa\n\n");
 
         printf("Sua lista: ");
         mostrarLista(lista);
@@ -289,21 +290,25 @@ int main(){
             char valorAdicionar;
             while(true){
                 system("clear");
+
+                printf("ADICIONAR ELEMENTOS NA LISTA\n");
+                printf("----------------------------\n");
                 
                 printf("Sua lista: ");
                 mostrarLista(lista);
                 printf("Quantidade de elementos: %d\n", tamanhoLista(lista));
 
                 printf("\n[!] Lembrando que os valores são colocados de trás para frente");
+                printf("\n[!] Devido a porquice do código, serão aceitos apenas inteiros menos que 10 ;-;");
                 printf("\nAdicione um valor ('q' para sair): ");
 
-                scanf("%s", &valorAdicionar);
+                scanf("%c", &valorAdicionar);
 
 
                 if(valorAdicionar == 'q'){
                     break;
                 }
-                else if(isdigit((unsigned char)valorAdicionar)){
+                else if(isdigit((signed char)valorAdicionar)){
                     lista = inserirValor(lista, (int)valorAdicionar - '0');
                 }
             }
@@ -312,22 +317,154 @@ int main(){
             char valorBusca;
             int posicao;
 
-            printf("- Qual valor deseja procurar: ");
+            printf("- Qual valor deseja procurar ('q' para sair): ");
             scanf("%s", &valorBusca);
 
-            posicao = buscarElemento(lista, (int)valorBusca - '0');
+            if(valorBusca == 'q'){
+                continue;
+            }
 
-            if(posicao == 0){
+            posicao = buscarElementoPosicao(lista, (int)valorBusca - '0');
+
+            if(posicao == 0 || posicao > tamanhoLista(lista)){
                 printf(" -> Valor não achado na lista\n");
-                sleep(3);
+                printf("\nPressione ENTER para continuar...\n");
+                getchar();
+                getchar();
             } else{
             printf(" -> O valor %d está na posição %d!\n", valorBusca - '0', posicao);
-            sleep(3);
+            printf("\nPressione ENTER para continuar...\n");
+            getchar();
             }
         }
+        else if(resposta == 'c'){
+            char respostaC;
+
+            printf("\n- Como deseja ordenar:\n");
+            printf("  1) Ordenar a lista original\n");
+            printf("  2) Ver lista ordenada\n");
+
+            printf("\nEscolha ('q' para sair): ");
+            scanf("%s", &respostaC);
+
+            if(respostaC == 'q'){
+                continue;
+            } else {
+                if(respostaC == '1'){
+                    lista = ordenarLista(lista);
+                    printf("Ordenando lista...\n");
+                    sleep(2);
+                } 
+                else if (respostaC == '2'){
+                    printf(" -> Está é sua lista ordenada: ");
+                    mostrarLista(ordenarLista(lista));
+                    
+                    printf("\nPressione ENTER para continuar...\n");
+                    getchar();
+                    getchar();
+                }
+            }
+        }
+        else if(resposta == 'd'){
+            int quantidadeP = contaPares(lista), quantidadeI = contaImpares(lista);
+
+            printf("-> Quantidade de pares: %d\n", quantidadeP);
+            printf("-> Quantidade de impares: %d\n", quantidadeI);
+
+            printf("\nPressione ENTER para continuar...\n");
+            getchar();
+            getchar();
+        }
+        else if(resposta == 'e'){
+            if(lista == NULL){
+                printf("\nA lista está vazia, nada para excluir!\n");
+                sleep(2);
+                continue;
+            }
+
+            int valorExcluir, respostaE;
+            while(true){
+                system("clear");
+
+                printf("EXCLUIR ELEMENTOS DA LISTA\n");
+                printf("--------------------------\n");
+
+                printf("Sua lista: ");
+                mostrarLista(lista);
+                printf("Quantidade de elementos: %d\n", tamanhoLista(lista));
+
+                printf("\nO que deseja fazer:\n");
+                printf(" 1) Excluir primeira aparição\n");
+                printf(" 2) Excluir todas aparição\n");
+                printf(" 3) Sair\n");
+
+                printf("\nEscolha: ");
+                scanf("%s", &respostaE);
+
+                if(respostaE == '1'){
+                    printf("- Qual elemento deseja excluir: ");
+                    scanf("%d", &valorExcluir);
+                    if(buscarElementoPosicao(lista, valorExcluir) > tamanhoLista(lista)){
+                        printf("\nO valor %d não está na lista!\n");
+                        sleep(2);
+                        continue;
+                    } else {
+                        printf("\nExcluindo o elemento %d...\n", valorExcluir);
+                        sleep(2);
+                        lista = excluirPrimeiro(lista, valorExcluir); 
+                    }                   
+                }
+                else if(respostaE == '2'){
+                    printf("- Qual elemento deseja excluir: ");
+                    scanf("%d", &valorExcluir);
+                    if(buscarElementoPosicao(lista, valorExcluir) > tamanhoLista(lista)){
+                        printf("\nO valor %d não está na lista!\n");
+                        sleep(2);
+                        continue;
+                    } else {
+                        printf("\nExcluindo todos os elementos %d...\n", valorExcluir);
+                        sleep(2);
+                        lista = excluirTodos(lista, valorExcluir); 
+                    }
+                }
+                else if(respostaE == '3'){
+                    break;
+                }
+                
+                if(lista == NULL){
+                    system("clear");
+
+                    printf("\nA lista está vazia, nada para excluir!\n");
+                    sleep(2);
+
+                    break;
+                }
+            }
+        }
+        else if(resposta == 'f'){
+            if(lista != NULL){
+                printf("Resetando lista...\n");
+                sleep(2);
+                
+                lista = NULL;
+            } else {
+                printf("\nA lista já está vazia!\n");
+                sleep(2);
+            }
+            
+        }
+        else if(resposta = 'g'){
+            break;
+        }
     }
+    system("clear");
+    printf("Encerrando programa...\n");
+    sleep(2);
+    printf("Tchau!\n");
+
+    return 0;
 }
 
 // 1. Contar os nós com chaves pares. [v]
 // 2. Contar os nós com chaves ímpares. [v]
-// 3. Faça um menu para as chamadas de funções simplesmente.
+// 3. Faça um menu para as chamadas de funções simplesmente. [v]
