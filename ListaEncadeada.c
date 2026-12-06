@@ -3,6 +3,7 @@
 // oferece funções malloc() e free()
 // malloc() para garantir espaço na memória para determinada variável
 // free() para liberar a memória alocada pelo malloc()
+// posteriormente é utilizado a função strtol() para converter um vetor de strings para inteiro
 #include<stdlib.h>
 // oferece a função isdigit(), que retorna true se o elemento for um digito númerico
 #include<ctype.h> 
@@ -46,7 +47,7 @@ int tamanhoLista(Lista *lista){
 // imprimir na telas os elementos da lista, demonstrando a cadeia com setas e representando a referência final com 'NULL'
 void mostrarLista(Lista *lista){
     while(lista!=NULL){ // enquanto a lista não for nula, isto é, tiver uma chave válida do tipo int, imprime os elementos
-        printf("%d -> ", lista->chave);
+        printf("%d → ", lista->chave);
         lista = lista->prox; // percorre elemento a elemento da lista
     }
     printf("NULL\n");
@@ -266,14 +267,14 @@ int main(){
         printf("PROGRAMA LISTAS ENCADEADAS COM VALORES INTEIROS\n");
         printf("-----------------------------------------------\n");
 
-        printf("OPÇÔES:\n");
-        printf("a) Adicionar elementos na lista\n");
-        printf("b) Buscar um elemento (primeira aparição)\n");
-        printf("c) Ordenar lista\n");
-        printf("d) Obter quantidade de pares e ímpares\n");
-        printf("e) Excluir elemento(s) da lista\n");
-        printf("f) Redefinir lista\n");
-        printf("g) Sair do programa\n\n");
+        printf("\nOPÇÔES:\n");
+        printf("  a) Adicionar elementos na lista\n");
+        printf("  b) Buscar um elemento (primeira aparição)\n");
+        printf("  c) Ordenar lista\n");
+        printf("  d) Obter quantidade de pares e ímpares\n");
+        printf("  e) Excluir elemento(s) da lista\n");
+        printf("  f) Redefinir lista\n");
+        printf("  g) Sair do programa\n\n");
 
         printf("Sua lista: ");
         mostrarLista(lista);
@@ -287,7 +288,7 @@ int main(){
         scanf("%s", &resposta);
 
         if(resposta == 'a'){
-            char valorAdicionar;
+            char valorAdicionar[7], *fim;
             while(true){
                 system("clear");
 
@@ -299,17 +300,30 @@ int main(){
                 printf("Quantidade de elementos: %d\n", tamanhoLista(lista));
 
                 printf("\n[!] Lembrando que os valores são colocados de trás para frente");
-                printf("\n[!] Devido a porquice do código, serão aceitos apenas inteiros menos que 10 ;-;");
+                printf("\n[!] Valores com letras consideram apenas os números antes da letra (exemplo: entra '1a4', adiciona '1')");
+                printf("\n[!] Valores disponíveis [-999,999, 999,999]\n");
                 printf("\nAdicione um valor ('q' para sair): ");
 
-                scanf("%c", &valorAdicionar);
+                scanf("%s", &valorAdicionar);
 
 
-                if(valorAdicionar == 'q'){
+                if(valorAdicionar[0] == 'q'){
                     break;
                 }
-                else if(isdigit((signed char)valorAdicionar)){
-                    lista = inserirValor(lista, (int)valorAdicionar - '0');
+                else if(!isdigit((unsigned char)valorAdicionar[0])){
+                    printf("\nValor '%s' invalido!\n", valorAdicionar);
+                    sleep(2);
+                    continue;
+                    continue;
+                }
+                else {
+                    long valor = strtol(valorAdicionar, &fim, 10);
+                    if (valor > 999999 || valor < -999999){
+                        printf("\nValor %d invalido!\n", (int)valor);
+                        sleep(2);
+                        continue;
+                    }
+                    lista = inserirValor(lista, (int)valor);
                 }
             }
         }
