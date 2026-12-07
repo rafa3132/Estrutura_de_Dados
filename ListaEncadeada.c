@@ -6,6 +6,7 @@
 // posteriormente é utilizado a função strtol() para converter um vetor de strings para inteiro
 #include<stdlib.h>
 // oferece a função isdigit(), que retorna true se o elemento for um digito númerico
+// também oferece a função tolower() para tornar um char na sua versão minúsculo
 #include<ctype.h> 
 // oferece a função sleep(), que atrasa o fluco do programa em segundos
 #include<unistd.h>
@@ -494,12 +495,24 @@ int main(){
             }
             
         }
-        else if(resposta = 'g'){
-            break;
+        else if(resposta == 'g'){
+            system("clear");
+            char respostaFinal;
+
+            printf("\nDeseja encerrar o programa('s' para sim)? ");
+            scanf("%s", &respostaFinal);
+
+            respostaFinal = (char)tolower((unsigned char) respostaFinal);
+            if(respostaFinal == 's'){
+                break;
+            } else {
+                printf("\nVoltando...\n");
+                sleep(2);
+                continue;
+            }
         }
     }
-    system("clear");
-    printf("Encerrando programa...\n");
+    printf("\nEncerrando programa...\n");
     sleep(2);
     printf("Tchau!\n");
 
