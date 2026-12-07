@@ -220,6 +220,17 @@ int contaImpares(Lista *lista){
     return contador;
 }
 
+int* transformaLista(Lista *lista){
+    int *listaComum = malloc(tamanhoLista(lista) + sizeof(int)), contador = 0;
+    while(lista){
+        listaComum[contador] = lista->chave;
+        lista = lista->prox;
+        contador++;
+    }
+
+    return listaComum;
+}
+
 // programa principal que executa o algoritmo dentro do bloco para mostrar no terminal
 /*int main(){
     Lista *l = NULL;
@@ -252,11 +263,15 @@ int contaImpares(Lista *lista){
     //mostrarLista(excluirPrimeiro(l, 5));
 
     printf("\nExclusão de todos:\n");
-    printf("5: ");
+    printf("6: ");
     mostrarLista(excluirTodos(l, 6));
- 
-    system("clear");
     
+    int *listaComum = transformaLista(l), tamanho = tamanhoLista(l);
+
+    for(int i = 0; i < tamanho; i++){
+        printf("%d\n", listaComum[i]);
+    }
+
     return 0;
 }*/
 
@@ -328,17 +343,18 @@ int main(){
             }
         }
         else if(resposta == 'b'){
-            char valorBusca;
+            char valorBusca[7], *fim;
             int posicao;
 
             printf("- Qual valor deseja procurar ('q' para sair): ");
             scanf("%s", &valorBusca);
 
-            if(valorBusca == 'q'){
+            if(valorBusca[0] == 'q'){
                 continue;
             }
 
-            posicao = buscarElementoPosicao(lista, (int)valorBusca - '0');
+            long valorInt = strtol(valorBusca, &fim, 10);
+            posicao = buscarElementoPosicao(lista, (int)valorInt);
 
             if(posicao == 0 || posicao > tamanhoLista(lista)){
                 printf(" -> Valor não achado na lista\n");
@@ -346,8 +362,9 @@ int main(){
                 getchar();
                 getchar();
             } else{
-            printf(" -> O valor %d está na posição %d!\n", valorBusca - '0', posicao);
+            printf(" -> O valor %d está na posição %d!\n", (int)valorInt, buscarElementoPosicao(lista, (int)valorInt));
             printf("\nPressione ENTER para continuar...\n");
+            getchar();
             getchar();
             }
         }
